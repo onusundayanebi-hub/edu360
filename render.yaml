@@ -1,0 +1,27 @@
+# Render Blueprint: one web service (site + API) and one PostgreSQL database. Keep at the root of the repository.
+databases:
+  - name: edupro-db
+    plan: basic-256mb
+    ipAllowList: []
+services:
+  - type: web
+    name: edupro
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase: { name: edupro-db, property: connectionString }
+      - key: APP_SECRET
+        generateValue: true
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: PAYSTACK_SECRET_KEY, sync: false }
+      - { key: PAYSTACK_PUBLIC_KEY, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: APP_URL, sync: false }
